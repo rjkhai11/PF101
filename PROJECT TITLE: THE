@@ -1,0 +1,138 @@
+using System;
+
+namespace BoutiquePOS
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            const double TAX_RATE = 0.0825;          // 8.25% sales tax
+            const double PREMIUM_DISCOUNT = 0.10;    // 10% for premium members
+
+            Console.WriteLine("=====================================");
+            Console.WriteLine("      BOUTIQUE ORDER TERMINAL        ");
+            Console.WriteLine("=====================================\n");
+
+            // Ask once at the beginning if customer is premium member
+            Console.Write("Is the customer a Premium Member? (yes/no): ");
+            string memberInput = Console.ReadLine().Trim().ToLower();
+            bool isPremium = memberInput == "yes" || memberInput == "y";
+
+            Console.WriteLine();
+
+            double subtotal = 0.0;
+            int itemCount = 0;
+
+            Console.WriteLine("Enter items (type EXIT when finished)\n");
+
+            while (true)
+            {
+                // Get product name
+                Console.Write("Product name: ");
+                string product = Console.ReadLine().Trim();
+
+                // Check for exit condition
+                if (product.ToUpper() == "EXIT")
+                {
+                    break;
+                }
+
+                // Normalize product name
+                product = product.Trim().ToUpper();
+
+                // Get price with validation
+                double price;
+                while (true)
+                {
+                    Console.Write("Price: $");
+                    string priceInput = Console.ReadLine().Trim();
+
+                    if (double.TryParse(priceInput, out price))
+                    {
+                        // Use Math.Abs to prevent negative prices
+                        price = Math.Abs(price);
+
+                        if (price > 0)
+                        {
+                            break; // valid price
+                        }
+                        else
+                        {
+                            Console.WriteLine("Price must be greater than zero.");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid number. Please try again.");
+                    }
+                }
+
+                // Accumulate
+                subtotal += price;
+                itemCount++;
+
+                // Show running total for feedback
+                Console.WriteLine($"  → {product,-20} ${price,8:F2}");
+                Console.WriteLine($"    Running subtotal: ${subtotal:F2}\n");
+            }
+
+            // ───────────────────────────────────────────────
+            //               CALCULATE DISCOUNTS
+            // ───────────────────────────────────────────────
+
+            double discountPercentage = 0.0;
+
+            // Tiered discount logic (non-premium)
+            if (!isPremium)
+            {
+                if (subtotal >= 200.0)      discountPercentage = 0.15;  // 15%
+                else if (subtotal >= 100.0) discountPercentage = 0.08;  // 8%
+                else if (subtotal >= 50.0)  discountPercentage = 0.05;  // 5%
+            }
+            // Premium members always get at least 10%, and better tiers
+            else
+            {
+                if (subtotal >= 200.0)      discountPercentage = 0.20;  // 20%
+                else if (subtotal >= 100.0) discountPercentage = 0.15;  // 15%
+                else                        discountPercentage = PREMIUM_DISCOUNT;
+            }
+
+            double discountAmount = subtotal * discountPercentage;
+            double afterDiscount = subtotal - discountAmount;
+
+            double taxAmount = afterDiscount * TAX_RATE;
+            double finalTotal = afterDiscount + taxAmount;
+
+            // Round final total to 2 decimal places (standard money rounding)
+            finalTotal = Math.Round(finalTotal, 2);
+
+            // ───────────────────────────────────────────────
+            //                    PRINT RECEIPT
+            // ───────────────────────────────────────────────
+
+            Console.WriteLine("\n=====================================");
+            Console.WriteLine("          OFFICIAL RECEIPT           ");
+            Console.WriteLine("=====================================");
+            Console.WriteLine($"Date: {DateTime.Now:MMMM dd, yyyy  hh:mm tt}");
+            Console.WriteLine($"Items purchased: {itemCount}");
+            Console.WriteLine($"Premium member:  {(isPremium ? "YES" : "NO")}");
+            Console.WriteLine("-------------------------------------");
+            Console.WriteLine($"Subtotal:          ${subtotal,10:F2}");
+            
+            if (discountPercentage > 0)
+            {
+                Console.WriteLine($"Discount ({discountPercentage:P0}):   -${discountAmount,9:F2}");
+                Console.WriteLine($"After discount:    ${afterDiscount,10:F2}");
+            }
+            
+            Console.WriteLine($"Sales Tax ({TAX_RATE:P1}):   ${taxAmount,10:F2}");
+            Console.WriteLine("-------------------------------------");
+            Console.WriteLine($"TOTAL DUE:         ${finalTotal,10:F2}");
+            Console.WriteLine("=====================================\n");
+
+            Console.WriteLine("Thank you for shopping with us!");
+            Console.WriteLine("Press any key to exit...");
+            Console.ReadKey();
+        }
+    }
+}
