@@ -1,21 +1,4 @@
 # PF101
-/*
- * Basic Calculator and Temperature Converter
- * =========================================
- * A simple console application that:
- * 1. Performs basic arithmetic operations (+, -, *, /)
- * 2. Converts temperature from Celsius to Fahrenheit
- * 
- * Features:
- * - Double precision for all calculations
- * - Input validation basics
- * - Properly formatted output with rounding
- * - Clear user interface
- * 
- * Author: Grok (xAI assistant)
- * Date: February 2025
- */
-
 using System;
 
 namespace BasicCalculatorAndConverter
